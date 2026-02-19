@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD</title>
+</head>
+<body>
+    <h1>CRUD Operation Form</h1>
+    <input type="hidden" id="edit">
+    <label for="name">Name:</label>
+    <input type="text" name="name" id="name">
+    <label for="email">Email:</label>
+    <input type="text" name="email" id="email">
+    <button onclick="saveUser()">Submit</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <script>
+        function fetchUsers(){
+            return JSON.parse(localStorage.getItem("users")) || [];
+        }
+        function saveUsers(users){
+            localStorage.setItem("users",JSON.stringify(users));
+        }
+
+        function saveUser(){
+            
+            let name = document.getElementById("name").value;
+            let email = document.getElementById("email").value;
+            let edit = document.getElementById("edit").value;
+
+            // Validation Check
+            if(!name || !email){
+                alert("data is missing");
+                return;
+            }
+            let users = fetchUsers();
+
+            if(edit === ""){
+                users.push({name, email});
+            }else{
+                users[edit] = {name, email};
+            }
+            document.getElementById("edit").value = "";
+            saveUsers(users);
+            userList();
+            name = document.getElementById("name").value = "";
+            email = document.getElementById("email").value = "";
+        }
+        console.log(fetchUsers());
+
+        function userList(){
+            let users = fetchUsers();
+            let table = document.getElementById("userTable");
+            // console.log(table);
+            table.innerHTML ="";
+
+            users.forEach((user, index) => {
+                table.innerHTML += `
+                <tr>
+                <td>${user.name}</td>
+                <td>${user.email}</td>
+                <td>
+                <button onclick="editUser(${index})">Edit</button>
+                <button onclick="deleteUser(${index})">Delete</button>
+                </td>
+                </tr>
+                `;
+            });
+        }
+        function editUser(index){
+            const users = fetchUsers();
+            document.getElementById("name").value = users[index].name;
+            document.getElementById("email").value = users[index].email;
+            document.getElementById("edit").value = index;
+        }
+
+        function deleteUser(index){
+            const users = fetchUsers();
+            users.splice(index, 1);
+            saveUsers(users);
+            userList();
+        }
+
+        userList();
+    </script>
+</body>
+</html>

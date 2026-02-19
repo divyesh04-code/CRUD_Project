@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Project</title>
+</head>
+<body>
+    <input type="hidden" id="edit">
+    <h1>Display data using input filed</h1>
+    <label for="name">Name</label>
+    <input type="text" name="name" id="name">
+    <label for="email">Email</label>
+    <input type="email" name="email" id="email">
+    <button onclick="addData()">create</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <script>
+        function fetchUsers(){
+            return JSON.parse(localStorage.getItem("users")) || [];
+        }
+
+        // console.log(fetchUsers());
+        function saveUsers(users){
+            localStorage.setItem("users", JSON.stringify(users))
+        }
+        function addData(){
+            let name = document.getElementById("name").value;
+            let email = document.getElementById("email").value;
+            let edit =document.getElementById("edit").value;
+
+            if(name === "" || email === ""){
+                alert("Enter data");
+                return;
+            }
+
+            let users = fetchUsers();
+
+            if(edit === ""){
+                users.push({name, email});
+            }else{
+                users[edit] = { name, email };
+            }
+            document.getElementById("edit").value = "";
+            saveUsers(users);
+            userList();
+
+            document.getElementById("name").value = "";
+            document.getElementById("email").value = "";
+        }
+
+        function userList(){
+            let users = fetchUsers();
+            let table = document.getElementById("userTable");
+            table.innerHTML = "";
+
+            users.forEach((user, index) => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>
+                            <button onclick = "editUser(${index})">Edit</button>
+                            <button onclick = "deleteUser(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        function editUser(index){
+            let users = fetchUsers();
+            document.getElementById("name").value = users[index].name;
+            document.getElementById("email").value = users[index].email;
+            document.getElementById("edit").value = index;
+        }
+
+        function deleteUser(index){
+            let users = fetchUsers();
+            users.splice(index, 1);
+            saveUsers(users);
+            userList();
+        }
+
+        userList();
+
+    </script>
+</body>
+</html>
